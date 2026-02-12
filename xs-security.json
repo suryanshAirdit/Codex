@@ -1,0 +1,19 @@
+{
+  "xsappname": "capm-business-partner",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Display",
+      "description": "Display business partner data"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "Viewer",
+      "description": "Can view business partners",
+      "scope-references": [
+        "$XSAPPNAME.Display"
+      ]
+    }
+  ]
+}

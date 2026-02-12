@@ -1,0 +1,18 @@
+{
+  "name": "capm-business-partner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CAPM full stack app with UI5, managed app router, XSUAA, and S/4HANA Business Partner integration",
+  "scripts": {
+    "start": "cds run",
+    "watch-businesspartner": "cds watch --open app/businesspartner/webapp/index.html",
+    "build": "mbt build -p=cf",
+    "test": "node -e \"console.log('No automated tests defined')\""
+  },
+  "dependencies": {
+    "@sap/cds": "^8",
+    "@sap-cloud-sdk/http-client": "^4",
+    "@sap/xssec": "^4",
+    "express": "^4"
+  }
+}

@@ -1,0 +1,106 @@
+_schema-version: 3.3.0
+ID: capm-business-partner
+version: 1.0.0
+description: CAPM app for Business Partner display with UI5 and managed app router
+
+parameters:
+  enable-parallel-deployments: true
+
+modules:
+  - name: capm-business-partner-srv
+    type: nodejs
+    path: .
+    parameters:
+      buildpack: nodejs_buildpack
+    build-parameters:
+      builder: npm-ci
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    requires:
+      - name: capm-business-partner-uaa
+      - name: capm-business-partner-destination
+
+  - name: capm-business-partner-ui-deployer
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: capm-business-partner-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - name: businesspartner
+          artifacts:
+            - businesspartner.zip
+          target-path: resources/
+
+  - name: businesspartner
+    type: html5
+    path: app/businesspartner
+    build-parameters:
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      build-result: dist
+      supported-platforms: []
+
+  - name: capm-business-partner-destination-content
+    type: com.sap.application.content
+    requires:
+      - name: capm-business-partner-destination
+        parameters:
+          content-target: true
+      - name: capm-business-partner-html5-repo-host
+        parameters:
+          service-key:
+            name: capm-business-partner-html5-repo-host-key
+      - name: capm-business-partner-uaa
+        parameters:
+          service-key:
+            name: capm-business-partner-uaa-key
+      - name: srv-api
+    parameters:
+      content:
+        instance:
+          destinations:
+            - Name: capm-business-partner-srv-api
+              URL: ~{srv-api/srv-url}
+              Authentication: OAuth2UserTokenExchange
+              TokenServiceInstanceName: capm-business-partner-uaa
+              TokenServiceKeyName: capm-business-partner-uaa-key
+              sap.cloud.service: capm-business-partner
+            - Name: capm-business-partner-html5-repo-host
+              ServiceInstanceName: capm-business-partner-html5-repo-host
+              ServiceKeyName: capm-business-partner-html5-repo-host-key
+              sap.cloud.service: capm-business-partner
+            - Name: S4HANA_BusinessPartner
+              URL: https://<your-s4-host>
+              Authentication: OAuth2ClientCredentials
+              ProxyType: Internet
+          existing_destinations_policy: update
+    build-parameters:
+      no-source: true
+
+resources:
+  - name: capm-business-partner-uaa
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: xsuaa
+      service-plan: application
+      path: xs-security.json
+
+  - name: capm-business-partner-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: destination
+      service-plan: lite
+
+  - name: capm-business-partner-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
