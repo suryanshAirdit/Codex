@@ -1,0 +1,38 @@
+<mvc:View
+  controllerName="businesspartner.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m">
+  <Page title="{i18n>appTitle}">
+    <content>
+      <Table
+        id="bpTable"
+        items="{ path: '/BusinessPartners' }"
+        growing="true"
+        growingScrollToLoad="true">
+        <headerToolbar>
+          <Toolbar>
+            <Title text="{i18n>tableTitle}" level="H2" />
+          </Toolbar>
+        </headerToolbar>
+        <columns>
+          <Column><Text text="{i18n>colBusinessPartner}" /></Column>
+          <Column><Text text="{i18n>colName}" /></Column>
+          <Column><Text text="{i18n>colCustomer}" /></Column>
+          <Column><Text text="{i18n>colSupplier}" /></Column>
+          <Column><Text text="{i18n>colCreatedBy}" /></Column>
+        </columns>
+        <items>
+          <ColumnListItem>
+            <cells>
+              <Text text="{BusinessPartner}" />
+              <Text text="{BusinessPartnerFullName}" />
+              <Text text="{Customer}" />
+              <Text text="{Supplier}" />
+              <Text text="{CreatedByUser}" />
+            </cells>
+          </ColumnListItem>
+        </items>
+      </Table>
+    </content>
+  </Page>
+</mvc:View>
